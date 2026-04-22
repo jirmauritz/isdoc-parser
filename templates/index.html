@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISDOC Parser</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+</head>
+<body>
+<div class="container">
+    <h1>📄 ISDOC Parser</h1>
+    <p class="subtitle">Nahrajte fotku české faktury a převeďte ji do formátu ISDOC 6.0.2 XML</p>
+
+    <form id="parseForm" action="/parse" method="post" enctype="multipart/form-data">
+        <div class="card">
+
+            <label>Fotka faktury</label>
+            <div class="drop-zone" id="dropZone">
+                <div class="icon" id="dropIcon">📷</div>
+                <p id="dropText">Přetáhněte obrázek sem nebo klikněte pro výběr souboru</p>
+                <input type="file" name="file" id="fileInput" accept="image/*" required hidden>
+            </div>
+
+            <div id="previewContainer" style="display:none;margin-bottom:1.25rem;text-align:center;">
+                <p style="font-weight:600;margin-bottom:0.5rem;">📎 <span id="fileName"></span></p>
+                <img id="imagePreview" style="max-width:100%;max-height:400px;border-radius:8px;border:1px solid var(--border);" alt="Náhled faktury">
+                <p style="margin-top:0.5rem;"><a href="#" id="changeFile" style="color:var(--primary);font-size:0.875rem;">Změnit soubor</a></p>
+            </div>
+
+            <button type="submit" class="btn" id="submitBtn">🚀 Generovat ISDOC</button>
+        </div>
+    </form>
+
+    <div class="spinner" id="spinner">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        <p style="margin-top:1rem;color:var(--muted)">Zpracovávám fakturu… Může to trvat i minutu.</p>
+    </div>
+</div>
+
+<script>
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const dropText = document.getElementById('dropText');
+const dropIcon = document.getElementById('dropIcon');
+const imagePreview = document.getElementById('imagePreview');
+const previewContainer = document.getElementById('previewContainer');
+const fileNameEl = document.getElementById('fileName');
+const changeFile = document.getElementById('changeFile');
+const form = document.getElementById('parseForm');
+const spinner = document.getElementById('spinner');
+
+function showPreview(file) {
+    const reader = new FileReader();
+    reader.onload = e => {
+        imagePreview.src = e.target.result;
+        fileNameEl.textContent = file.name;
+        previewContainer.style.display = 'block';
+        dropZone.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+}
+
+changeFile.addEventListener('click', e => {
+    e.preventDefault();
+    previewContainer.style.display = 'none';
+    dropZone.style.display = '';
+    fileInput.value = '';
+});
+
+dropZone.addEventListener('click', () => fileInput.click());
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        showPreview(e.dataTransfer.files[0]);
+    }
+});
+fileInput.addEventListener('change', () => {
+    if (fileInput.files.length) showPreview(fileInput.files[0]);
+});
+form.addEventListener('submit', () => {
+    document.getElementById('submitBtn').disabled = true;
+    spinner.classList.add('active');
+});
+</script>
+</body>
+</html>
+

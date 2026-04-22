@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Výsledek – ISDOC Parser</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+</head>
+<body>
+<div class="container">
+    <a href="/" class="back-link">← Zpět na nahrání</a>
+    <h1>📄 Výsledek zpracování</h1>
+
+    <div class="card">
+        <p>
+            Stav:
+            {% if is_valid %}
+                <span class="badge badge-success">✅ Validní ISDOC</span>
+            {% else %}
+                <span class="badge badge-danger">❌ Chyby validace</span>
+            {% endif %}
+        </p>
+
+        {% if is_valid %}
+            <p style="margin-top:1rem;">
+                <a href="/download/{{ file_id }}" class="btn btn-success">⬇ Stáhnout ISDOC soubor</a>
+            </p>
+        {% else %}
+            <p style="margin-top:1rem;">
+                <a href="/download/{{ file_id }}" class="btn">⬇ Stáhnout přesto (s chybami)</a>
+            </p>
+        {% endif %}
+    </div>
+
+    {% if errors %}
+    <div class="card">
+        <h3>Zbývající chyby</h3>
+        <ul class="errors-list">
+            {% for err in errors %}
+                <li>{{ err }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <h3>Pokusy o zpracování</h3>
+        {% for att in attempts %}
+        <div class="attempt">
+            <h4>Pokus {{ att.attempt }}{% if not att.errors %} — ✅ Validní{% else %} — {{ att.errors|length }} chyb(a/y){% endif %}</h4>
+            {% if att.errors %}
+            <ul class="errors-list">
+                {% for err in att.errors[:5] %}
+                    <li>{{ err }}</li>
+                {% endfor %}
+                {% if att.errors|length > 5 %}
+                    <li><em>…a dalších {{ att.errors|length - 5 }}</em></li>
+                {% endif %}
+            </ul>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h3>Náhled XML</h3>
+        <div class="xml-preview">{{ xml_preview }}</div>
+    </div>
+</div>
+</body>
+</html>
+
